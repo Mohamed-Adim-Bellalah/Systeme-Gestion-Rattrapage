@@ -1,0 +1,131 @@
+package controllers;
+
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.util.Optional;
+
+public class InscriptionController {
+
+    @FXML
+    private TextField nomField;
+
+    @FXML
+    private TextField prenomField;
+
+    @FXML
+    private PasswordField passwordField;
+
+
+    // ------------ DATABASE CONFIG ----------- //
+    private final String URL = "jdbc:mysql://localhost:3306/your_database";
+    private final String USER = "root";
+    private final String PASSWORD = "";
+    // ---------------------------------------- //
+
+
+
+    @FXML
+    public void validerInscription() {
+
+        String nom = nomField.getText().trim();
+        String prenom = prenomField.getText().trim();
+        String pass = passwordField.getText().trim();
+
+        // -------- VALIDATION -------- //
+        if (nom.isEmpty() || prenom.isEmpty() || pass.isEmpty()) {
+            showAlert(Alert.AlertType.ERROR, "Champs manquants",
+                    "Veuillez remplir tous les champs.");
+            return;
+        }
+
+        // -------- POPUP: STUDENT OR TEACHER ? -------- //
+        Alert choixAlert = new Alert(Alert.AlertType.CONFIRMATION);
+        choixAlert.setTitle("Type de compte");
+        choixAlert.setHeaderText("Sélectionnez votre type de compte");
+        choixAlert.setContentText("Êtes-vous un étudiant ou un enseignant ?");
+
+        ButtonType btnEtudiant = new ButtonType("Étudiant");
+        ButtonType btnEnseignant = new ButtonType("Enseignant");
+
+        choixAlert.getButtonTypes().setAll(btnEtudiant, btnEnseignant);
+
+        Optional<ButtonType> resultat = choixAlert.showAndWait();
+
+        if (!resultat.isPresent()) return;
+
+        boolean isEtudiant = resultat.get() == btnEtudiant;
+
+
+        // -------- DATABASE INSERTION -------- //
+        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
+
+            PreparedStatement stmt;
+
+            if (isEtudiant) {
+                String sql = "INSERT INTO etudiant (nom, prenom, password, classe) VALUES (?, ?, ?, ?)";
+                stmt = conn.prepareStatement(sql);
+                stmt.setString(1, nom);
+                stmt.setString(2, prenom);
+                stmt.setString(3, pass);
+                stmt.setString(4, "");
+            } else {
+                String sql = "INSERT INTO enseignant (nom, prenom, password, matiere) VALUES (?, ?, ?, ?)";
+                stmt = conn.prepareStatement(sql);
+                stmt.setString(1, nom);
+                stmt.setString(2, prenom);
+                stmt.setString(3, pass);
+                stmt.setString(4, "");
+            }
+
+            stmt.executeUpdate();
+
+            // SUCCESS POPUP
+            showAlert(Alert.AlertType.INFORMATION, "Succès",
+                    "Votre compte a été créé avec succès !");
+
+            // -------- GO TO LOGIN PAGE -------- //
+            goToLoginPage();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert(Alert.AlertType.ERROR, "Erreur",
+                    "Erreur lors de l'inscription : " + e.getMessage());
+        }
+    }
+
+
+    // --------- LOAD LOGIN PAGE --------- //
+    private void goToLoginPage() {
+        try {
+            Parent root = FXMLLoader.load(getClass().getResource("/views/Login.fxml"));
+            Stage window = (Stage) nomField.getScene().getWindow();
+            window.setScene(new Scene(root));
+            window.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert(Alert.AlertType.ERROR, "Erreur",
+                    "Impossible de charger la page de connexion.");
+        }
+    }
+
+
+    // --------- ALERT HELPER --------- //
+    private void showAlert(Alert.AlertType type, String title, String msg) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+        alert.showAndWait();
+    }
+}

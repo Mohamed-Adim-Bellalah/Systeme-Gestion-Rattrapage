@@ -1,0 +1,145 @@
+/*package controllers;
+
+public class LoginController {
+
+}*/
+
+package controllers;
+
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import utils.DatabaseUtil;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+
+public class LoginController {
+    // Constants for error messages
+    private static final String DB_CONNECTION_ERROR = "Unable to connect to database.";
+    private static final String VALIDATION_ERROR = "Please fill in all fields.";
+    private static final String LOGIN_FAILED = "Invalid credentials.";
+    private static final String DASHBOARD_LOAD_ERROR = "Unable to load dashboard.";
+
+    @FXML private TextField nomField;
+    @FXML private PasswordField passwordField;
+    @FXML private Button loginBtn;
+    @FXML private Hyperlink goToRegisterLink;
+
+    @FXML
+    private void initialize() {
+        // Set button actions
+        loginBtn.setOnAction(this::handleLogin);
+        goToRegisterLink.setOnAction(this::handleRegisterLink);
+        
+        // Add listener for Enter key press
+        passwordField.setOnAction(this::handleLogin);
+    }
+
+    private void handleLogin(ActionEvent event) {
+        String nom = nomField.getText().trim();
+        String password = passwordField.getText().trim();
+
+        if (!validateInputs(nom, password)) {
+            return;
+        }
+
+        try (Connection conn = DatabaseUtil.getConnection()) {
+            if (conn == null) {
+                showAlert(Alert.AlertType.ERROR, "Connection Error", DB_CONNECTION_ERROR);
+                return;
+            }
+
+            UserCredentials fxmlPath = authenticateUser(conn, nom, password);
+            if (fxmlPath != null) {
+                redirectToDashboard(fxmlPath);
+            } else {
+                showAlert(Alert.AlertType.ERROR, "Login Failed", LOGIN_FAILED);
+            }
+        } catch (Exception e) {
+            handleException(e);
+        }
+    }
+
+    private boolean validateInputs(String nom, String password) {
+        if (nom.isEmpty() || password.isEmpty()) {
+            showAlert(Alert.AlertType.ERROR, "Validation Error", VALIDATION_ERROR);
+            return false;
+        }
+        return true;
+    }
+
+    private UserCredentials authenticateUser(Connection conn, String nom, String password) throws Exception {
+        String query = "SELECT id_enseignant FROM enseignant WHERE nom = ? AND password = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setString(1, nom);
+            stmt.setString(2, password);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return "/views/dashboard_enseignant.fxml";
+                }
+            }
+        }
+        String query = "SELECT id_etudiant FROM etudiant WHERE nom = ? AND password = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setString(1, nom);
+            stmt.setString(2, password);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return "/views/dashboard_etudiant.fxml";
+                }
+            }
+        }
+        return null;
+    }
+
+    private void redirectToDashboard(String fxmlPath) {
+        try {
+            
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+            Parent root = loader.load();
+            Stage stage = (Stage) nomField.getScene().getWindow();
+            stage.setScene(new Scene(root));
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            handleException(e);
+            showAlert(Alert.AlertType.ERROR, "Error", DASHBOARD_LOAD_ERROR);
+        }
+    }
+
+    private void handleRegisterLink(ActionEvent event) {
+        switchScene("/views/register.fxml");
+    }
+
+    private void switchScene(String fxmlPath) {
+        try {
+            Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));
+            Stage stage = (Stage) nomField.getScene().getWindow();
+            stage.setScene(new Scene(root));
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            handleException(e);
+            showAlert(Alert.AlertType.ERROR, "Error", "Unable to load scene.");
+        }
+    }
+
+    private void showAlert(Alert.AlertType alertType, String title, String content) {
+        Alert alert = new Alert(alertType);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
+    }
+
+    private void handleException(Exception e) {
+        e.printStackTrace();
+    }
+
+}

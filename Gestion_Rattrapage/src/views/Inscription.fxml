@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controllers.InscriptionController"
+            style="-fx-background-color: linear-gradient(to bottom, #f0f0f0, #dcdcdc);">
+
+    <!-- LOGO + TITRE À GAUCHE -->
+    <left>
+        <VBox alignment="CENTER" spacing="20" prefWidth="350">
+            <children>
+
+                <ImageView fitWidth="170" preserveRatio="true">
+                    <image>
+                        <Image url="@logo.png"/>
+                    </image>
+                </ImageView>
+
+                <Text text="Inscrire mon compte"
+                      style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-fill: #E86C0C;" />
+
+            </children>
+        </VBox>
+    </left>
+
+    <!-- FORMULAIRE -->
+    <center>
+        <VBox alignment="CENTER" spacing="20">
+
+            <VBox spacing="18"
+                  maxWidth="420"
+                  style="
+                      -fx-background-color: white;
+                      -fx-padding: 35;
+                      -fx-background-radius: 20;
+                      -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.20), 20, 0, 0, 8);
+                  ">
+
+                <!-- ✅ CIN FIELD ADDED HERE -->
+                <Label text="CIN"
+                       style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #444;" />
+
+                <TextField fx:id="cinField" promptText="Entrer votre CIN"
+                           style="
+                               -fx-background-color: #f8f8f8;
+                               -fx-border-radius: 10;
+                               -fx-background-radius: 10;
+                               -fx-padding: 10;
+                               -fx-border-color: #cccccc;
+                           " />
+
+                <!-- NOM -->
+                <Label text="Nom"
+                       style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #444;" />
+
+                <TextField fx:id="nomField" promptText="Entrer votre nom"
+                           style="
+                               -fx-background-color: #f8f8f8;
+                               -fx-border-radius: 10;
+                               -fx-background-radius: 10;
+                               -fx-padding: 10;
+                               -fx-border-color: #cccccc;
+                           " />
+
+                <!-- PRÉNOM -->
+                <Label text="Prénom"
+                       style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #444;" />
+
+                <TextField fx:id="prenomField" promptText="Entrer votre prénom"
+                           style="
+                               -fx-background-color: #f8f8f8;
+                               -fx-border-radius: 10;
+                               -fx-background-radius: 10;
+                               -fx-padding: 10;
+                               -fx-border-color: #cccccc;
+                           " />
+
+                <!-- MOT DE PASSE -->
+                <Label text="Mot de passe"
+                       style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #444;" />
+
+                <PasswordField fx:id="passwordField" promptText="Entrer votre mot de passe"
+                               style="
+                                   -fx-background-color: #f8f8f8;
+                                   -fx-border-radius: 10;
+                                   -fx-background-radius: 10;
+                                   -fx-padding: 10;
+                                   -fx-border-color: #cccccc;
+                               " />
+
+                <!-- BOUTON CONTINUER -->
+                <Button text="Continuer"
+                        onAction="#validerInscription"
+                        style="
+                            -fx-background-color: #FF7A00;
+                            -fx-text-fill: white;
+                            -fx-font-size: 16px;
+                            -fx-font-weight: bold;
+                            -fx-padding: 12 20;
+                            -fx-background-radius: 12;
+                        " />
+
+            </VBox>
+
+        </VBox>
+    </center>
+
+</BorderPane>

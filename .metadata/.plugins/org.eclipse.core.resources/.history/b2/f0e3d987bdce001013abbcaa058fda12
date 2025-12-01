@@ -1,0 +1,61 @@
+package models;
+
+public class Etudiant {
+    private String nom;
+    private String prenom;
+    private String password;
+    private String classe;
+
+    // Constructeur vide
+    public Etudiant() {}
+
+    // Constructeur avec paramètres
+    public Etudiant(String nom, String prenom, String password, String classe) {
+        this.nom = nom;
+        this.prenom = prenom;
+        this.password = password;
+        this.classe = classe;
+    }
+
+    // Getters et Setters
+    public String getNom() {
+        return nom;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public String getPrenom() {
+        return prenom;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getClasse() {
+        return classe;
+    }
+
+    public void setClasse(String classe) {
+        this.classe = classe;
+    }
+
+    @Override
+    public String toString() {
+        return "Etudiant{" +
+                "nom='" + nom + '\'' +
+                ", prenom='" + prenom + '\'' +
+                ", classe='" + classe + '\'' +
+                '}';
+    }
+}
